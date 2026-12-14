@@ -1,4 +1,5 @@
 import { PrefetchLink } from '@/components/PrefetchLink';
+import { isIOS } from '@/lib/platform';
 
 /** A page-sized message, centred: also the Spotify page's sign-in invitation. */
 export const stateStyles = {
@@ -8,8 +9,20 @@ export const stateStyles = {
   button: 'mt-3 inline-flex h-8 items-center rounded-pill bg-key-bg px-4 type-body-emphasized text-white',
 };
 
-/** In place of a YouTube page when the extension isn't installed (prompt §1): an invitation, not an error. */
+/** In place of a YouTube page when the companion extension isn't available. */
 export function NeedsExtension({ what = 'YouTube Music' }: { what?: string }) {
+  if (isIOS()) {
+    return (
+      <div className={stateStyles.state}>
+        <p className={stateStyles.title}>{what} browsing isn't available on iPhone yet</p>
+        <p className={stateStyles.detail}>
+          iPhone browsers and Home Screen apps can't run the ReChord browser extension. Addons and lyrics still work,
+          but browsing and playback that depend on the extension aren't available here.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className={stateStyles.state}>
       <p className={stateStyles.title}>Browse {what} with the ReChord extension</p>
