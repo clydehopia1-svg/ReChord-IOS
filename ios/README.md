@@ -23,6 +23,12 @@ This is a native SwiftUI iOS starting point, not yet a feature-complete ReChord 
 
 The iOS project is kept as a pinned submodule so its upstream history, attribution, license, and updates remain intact. ReChord-specific parity should be implemented and tested in this repository in separate, reviewable Swift changes.
 
-## Build verification
+## Automated iOS build
 
-This change wires the iOS source into the repository; it does not claim that an IPA has been built. Xcode builds require macOS and Xcode, which are not available in this GitHub editing session. A successful build and device test are still required before treating an IPA as release-ready.
+The `ReChord iOS build` GitHub Actions workflow runs on iOS-related pull requests or by manual dispatch. It checks out the pinned submodule, applies ReChord-specific app and App Group identifiers in the temporary CI workspace, runs the Swift package tests, compiles the iOS app and extensions, and uploads an ad-hoc-signed sideloading preview IPA as the `ReChord-iOS-preview` artifact (14-day retention). The identity preparation does not rewrite the upstream submodule commit.
+
+To build locally, clone with submodules, then run `python3 ios/prepare-rechord.py` before opening `ios/BitChord-iOS/BitChord.xcworkspace`. The script changes only the local submodule working tree. The app's Xcode scheme and internal product filename remain named `BitChord` upstream; the installed app display name and bundle identifiers are set to ReChord.
+
+## Porting status and release warning
+
+The workflow is a build pipeline, not proof of feature parity. It currently packages the existing BitChord iOS implementation with ReChord branding. ReChord-specific Android features—including the current DAC/bit-perfect path, local library changes, downloads behavior, and Vinyl/Poster skins—still need a native Swift implementation and tests. Do not describe the preview as a complete ReChord iOS release. A successful CI build proves compilation and package tests only; physical iPhone/iPad playback, background audio, USB DAC behavior, and installation still require device testing. App Store distribution also requires Apple's review and signing process.
