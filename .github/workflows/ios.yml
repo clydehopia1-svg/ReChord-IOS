@@ -1,0 +1,63 @@
+name: ReChord iOS build
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rechord-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    # Xcode is only available on macOS runners.
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - name: Checkout ReChord with the pinned iOS source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Show Apple toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Apply ReChord app identity
+        run: |
+          python3 ios/prepare-rechord.py
+          git -C ios/BitChord-iOS diff --check
+
+      - name: Run iOS core tests
+        working-directory: ios/BitChord-iOS
+        env:
+          JOBS: 3
+        run: scripts/kit-test.sh
+
+      - name: Compile app, widgets, extensions and test bundles
+        working-directory: ios/BitChord-iOS
+        env:
+          JOBS: 3
+        run: scripts/app-build.sh
+
+      - name: Package unsigned-installable iOS preview IPA
+        working-directory: ios/BitChord-iOS
+        env:
+          JOBS: 3
+        run: scripts/make-ipa.sh
+
+      - name: Upload iOS preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReChord-iOS-preview
+          path: ios/BitChord-iOS/build/*.ipa
+          if-no-files-found: error
+          retention-days: 14
