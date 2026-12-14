@@ -1,0 +1,3 @@
+[submodule "ios/BitChord-iOS"]
+	path = ios/BitChord-iOS
+	url = https://github.com/maanya145/BitChord-iOS.git
