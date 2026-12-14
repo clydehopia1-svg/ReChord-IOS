@@ -8,7 +8,7 @@ import { Outlet } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
 import { useExtension } from '@/extension/useExtension';
-import { isMobileBrowser } from '@/lib/platform';
+import { isMobileBrowser, isIOS } from '@/lib/platform';
 import { useUi } from '@/state/ui';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { Banner, bannerButtonClass } from './Banner';
@@ -18,6 +18,7 @@ import { SidePanel } from './SidePanel';
 import { Sidebar } from './Sidebar';
 
 const mobile = isMobileBrowser();
+const ios = isIOS();
 
 // It carries am-lyrics; loaded the first time it opens, as the side panel's lyrics are.
 const FullScreenPlayer = lazy(() => import('./FullScreenPlayer').then((m) => ({ default: m.FullScreenPlayer })));
@@ -44,7 +45,8 @@ export function AppShell() {
   const fullScreen = useUi((s) => s.fullScreen);
 
   let banner = null;
-  if (mobile) {
+  // The Android app promotion must never be shown to iPhone/iPad users.
+  if (mobile && !ios) {
     banner = (
       <Banner
         title="ReChord is better in the app."
@@ -56,7 +58,7 @@ export function AppShell() {
         }
       />
     );
-  } else if (extension.state === 'missing' && !bannerDismissed) {
+  } else if (!mobile && extension.state === 'missing' && !bannerDismissed) {
     banner = (
       <Banner
         title="Play YouTube Music with the ReChord extension."

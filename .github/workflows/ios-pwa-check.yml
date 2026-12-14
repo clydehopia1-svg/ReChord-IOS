@@ -1,0 +1,76 @@
+name: iOS Safari PWA Check
+
+on:
+  push:
+    branches:
+      - 'feature/rechord-ios-pwa'
+    paths:
+      - 'web/app/**'
+      - 'web/shared/**'
+      - 'web/pnpm-lock.yaml'
+      - 'web/pnpm-workspace.yaml'
+      - 'web/tsconfig.base.json'
+      - '.github/workflows/ios-pwa-check.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'web/app/**'
+      - 'web/shared/**'
+      - 'web/pnpm-lock.yaml'
+      - 'web/pnpm-workspace.yaml'
+      - 'web/tsconfig.base.json'
+      - '.github/workflows/ios-pwa-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-pwa-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-safari-pwa:
+    name: Build iOS Safari PWA
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      # Install pnpm before enabling setup-node's pnpm cache.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.11.2
+          run_install: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install locked web dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check web app
+        run: pnpm --filter @bitchord/app typecheck
+
+      - name: Build web app for Safari PWA
+        # This value only satisfies Vite's required build-time configuration.
+        # CI does not deploy this build or connect to a party server.
+        env:
+          VITE_PARTY_SERVER_URL: https://pwa-ci-placeholder.invalid
+        run: pnpm --filter @bitchord/app build
+
+      - name: Verify PWA output
+        run: |
+          test -s app/dist/index.html
+          test -s app/dist/manifest.webmanifest
+          test -s app/dist/sw.js

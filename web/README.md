@@ -82,3 +82,15 @@ Then open `http://localhost:5173/extension`. It shows "Installed", with the vers
 corepack pnpm --dir web -r typecheck
 corepack pnpm --dir web/app build
 ```
+
+
+## Install ReChord on iPhone or iPad (PWA)
+
+ReChord can be added to the iOS/iPadOS Home Screen from Safari; no App Store listing is needed.
+
+1. Open the deployed ReChord website in **Safari**.
+2. Tap **Share**.
+3. Choose **Add to Home Screen** (on supported iOS versions, enable **Open as Web App** if shown).
+4. Tap **Add**. ReChord will appear as an icon on the Home Screen and open in its own app-style window.
+
+The PWA manifest and service worker provide the installable app shell and cache the site shell/assets for repeat visits. Music streaming, sign-in, API requests, and other live services still need an internet connection. iOS may suspend background web activity, so playback behavior can differ from the native Android app. The browser extension is not available in iOS Safari.

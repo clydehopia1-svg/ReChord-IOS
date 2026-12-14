@@ -1,7 +1,12 @@
 /**
- * Mobile browsers can't install the extension, so they get the Android app
- * banner instead of the install prompt (prompt §1).
+ * Mobile browsers can't install the desktop companion extension.
+ * iOS is handled separately because there is no supported ReChord iOS extension.
  */
+export function isIOS(): boolean {
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 export function isMobileBrowser(): boolean {
   const uaData = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
   if (typeof uaData?.mobile === 'boolean') return uaData.mobile;
